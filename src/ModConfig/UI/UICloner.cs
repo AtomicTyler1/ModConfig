@@ -34,7 +34,7 @@ namespace ModConfig.UI
             GameObject.DestroyImmediate(dropdown.GetComponentInChildren<LocalizeStringEvent>());
             dropdown.GetComponent<DropdownOption>().localized = null;
 
-            button = GameObject.Instantiate(graphicsPage.parent.Find("General/Tutorial").GetChild(0).gameObject, null);
+            button = GameObject.Instantiate(graphicsPage.parent.Find("General/Scroll View/Viewport/Content/Tutorial").GetChild(0).gameObject, null);
             button.name = "MODCONFIG_BUTTON_TEMPLATE";
             GameObject.DestroyImmediate(button.GetComponentInChildren<LocalizeStringEvent>());
 

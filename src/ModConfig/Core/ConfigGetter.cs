@@ -16,6 +16,8 @@ namespace ModConfig.Core
             bool firstPlugin = true;
             foreach (var plugin in Chainloader.PluginInfos)
             {
+                if (Plugin.DontDisplayConfigs.Contains(plugin.Key)) continue;
+
                 string modName = plugin.Value.Metadata.Name;
                 ConfigFile configFile = plugin.Value.Instance.Config;
 

@@ -42,11 +42,14 @@ namespace ModConfig.UI
             var layout = topBarContent.GetComponent<HorizontalLayoutGroup>();
             layout.childControlWidth = true;
             layout.childForceExpandWidth = false;
-            layout.spacing = 20f;
+            layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.spacing = 12f;
             layout.padding = new RectOffset(30, 30, 5, 5);
 
             topBarContent.GetComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            topBarContent.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            topBarContent.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.Unconstrained;
 
             var scroll = topBarObj.GetComponent<ScrollRect>();
             scroll.content = contentRect;
@@ -212,13 +215,46 @@ namespace ModConfig.UI
 
         public static void CreateModPageNavigationButton(GameObject topBarContent, GameObject modsPage, GameObject modPage, string name)
         {
-            CreateNewSection(topBarContent, name, out GameObject container);
+            var tab = new GameObject($"TAB_{name}", typeof(RectTransform),
+                typeof(Image), typeof(Button), typeof(LayoutElement));
+            tab.transform.SetParent(topBarContent.transform, false);
+            var image = tab.GetComponent<Image>();
+            var templateImage = UICloner.container.GetComponent<Image>();
+            if (templateImage != null && templateImage.sprite != null)
+            {
+                image.sprite = templateImage.sprite;
+                image.type = Image.Type.Sliced;
+            }
+            image.color = new Color(0.89f, 0.91f, 0.84f, 1f);
+            var button = tab.GetComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(0.86f, 0.95f, 0.80f, 1f);
+            colors.pressedColor = new Color(0.73f, 0.84f, 0.68f, 1f);
+            button.colors = colors;
+            button.onClick.AddListener(() => HideAllOtherModPages(modsPage, modPage));
 
-            CreateButton(container, 
-                name,
-                "",
-                () => { HideAllOtherModPages(modsPage, modPage); }
-            );
+            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+            label.transform.SetParent(tab.transform, false);
+            var rect = label.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(12f, 2f);
+            rect.offsetMax = new Vector2(-12f, -2f);
+            var text = label.GetComponent<TextMeshProUGUI>();
+            text.font = UICloner.baseFont;
+            text.fontSize = 22f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = new Color(0.20f, 0.26f, 0.16f, 1f);
+            text.enableWordWrapping = false;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.raycastTarget = false;
+            text.text = name;
+            var layout = tab.GetComponent<LayoutElement>();
+            layout.minWidth = layout.preferredWidth = Mathf.Max(130f, text.GetPreferredValues(name).x + 32f);
+            layout.minHeight = layout.preferredHeight = 46f;
+            layout.flexibleWidth = 0f;
+            layout.flexibleHeight = 0f;
         }
 
         public static void CreateTitle(GameObject modPage, string name)
@@ -607,7 +643,7 @@ namespace ModConfig.UI
 
             float squareSize = 40f;
             var kbdRect = kbdObj.GetComponent<RectTransform>();
-            kbdRect.sizeDelta = new Vector2(squareSize, squareSize);
+            kbdRect.sizeDelta = new Vector2(100f, squareSize);
 
             var kbdImage = kbdObj.GetComponent<Image>();
             kbdImage.preserveAspect = true;
@@ -617,7 +653,12 @@ namespace ModConfig.UI
             var tmp = textObj.GetComponent<TextMeshProUGUI>();
             tmp.alignment = TextAlignmentOptions.Center;
             tmp.fontSize = 18;
-            tmp.color = Color.white;
+            tmp.color = new Color(0.20f, 0.30f, 0.15f, 1f);
+            tmp.font = UICloner.baseFont;
+            tmp.enableWordWrapping = false;
+            tmp.enableAutoSizing = true;
+            tmp.fontSizeMin = 10f;
+            tmp.fontSizeMax = 18f;
             tmp.raycastTarget = false;
 
             var textRect = textObj.GetComponent<RectTransform>();
@@ -674,6 +715,7 @@ namespace ModConfig.UI
             {
                 // I always error due to localization, it doesnt actually break anything so catch the error and discard.
             }
+            tmp.color = new Color(0.20f, 0.30f, 0.15f, 1f);
         }
 
         public static void CreateDescriptionBox(GameObject textObj, string description)

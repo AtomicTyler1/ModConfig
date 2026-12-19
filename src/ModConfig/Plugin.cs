@@ -1,4 +1,4 @@
-﻿using BepInEx;
+using BepInEx;
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -6,6 +6,7 @@ using ModConfig.Core;
 using ModConfig.UI;
 using ModConfig.Utilities;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using static FullScreenMessage;
 
@@ -17,6 +18,9 @@ namespace ModConfig
         internal static ManualLogSource Log { get; private set; } = null!;
         public static Harmony harmony = null!;
 
+        private static List<string> dontDisplayConfig = new();
+        public static List<string> DontDisplayConfigs => dontDisplayConfig;
+
         public static bool shownErrorThisSession = false;
 
         private void Awake()
@@ -26,6 +30,16 @@ namespace ModConfig
 
             harmony = new Harmony(Id);
             harmony.PatchAll();
+        }
+
+        /// <summary>
+        /// Hides a mod's GUID from being shown in the mod config panel.
+        /// </summary>
+        /// <param name="modId">Your mod's GUID/ID.</param>
+        public static void HideMod(string modId)
+        {
+            if (dontDisplayConfig.Contains(modId)) { return; }
+            dontDisplayConfig.Add(modId);
         }
 
         public static bool IsBepInExModInstalled(string guid)
@@ -44,15 +58,24 @@ namespace ModConfig
             ModConfigManager.Inject(__instance);
         }
 
+        private const string KeybindPrefix = "UI/SETTINGS_Keybinds_ModConfigMap_";
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(FullScreenMessage), nameof(FullScreenMessage.ShowInternal))]
-        public static void Keybind_Localization(ref string message, string header, bool isError, bool requiresMouse, params ButtonEntry[] buttonEntries)
+        public static void Keybind_Localization(
+            ref MessageOptions options,
+            bool isError,
+            bool requiresMouse,
+            params ButtonEntry[] buttonEntries)
         {
-            if (message.Contains("UI/SETTINGS_Keybinds_ModConfigMap_"))
+            if (string.IsNullOrEmpty(options.message))
             {
-                var name = message.Replace("UI/SETTINGS_Keybinds_ModConfigMap_", "");
+                return;
+            }
 
-                message = name;
+            if (options.message.Contains(KeybindPrefix))
+            {
+                options.message = options.message.Replace(KeybindPrefix, string.Empty);
             }
         }
 
